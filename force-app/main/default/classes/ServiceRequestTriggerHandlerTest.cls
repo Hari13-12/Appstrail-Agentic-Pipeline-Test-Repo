@@ -97,11 +97,26 @@ private class ServiceRequestTriggerHandlerTest {
 
     @IsTest
     static void validationRulesPreventInvalidRequests() {
+        Service_Request__c missingTitle = request('General', 'Missing title');
+        missingTitle.Request_Title__c = null;
+        Database.SaveResult missingTitleResult = Database.insert(missingTitle, false);
+        System.assertEquals(false, missingTitleResult.isSuccess());
+
         Service_Request__c missingDescription = request('General', 'Missing description');
         missingDescription.Description__c = null;
         Database.SaveResult missingDescriptionResult = Database.insert(missingDescription, false);
         System.assertEquals(false, missingDescriptionResult.isSuccess());
         System.assert(missingDescriptionResult.getErrors()[0].getMessage().contains('Description is required'));
+
+        Service_Request__c missingAccount = request('General', 'Missing account');
+        missingAccount.Account__c = null;
+        Database.SaveResult missingAccountResult = Database.insert(missingAccount, false);
+        System.assertEquals(false, missingAccountResult.isSuccess());
+
+        Service_Request__c missingDate = request('General', 'Missing date');
+        missingDate.Request_Date__c = null;
+        Database.SaveResult missingDateResult = Database.insert(missingDate, false);
+        System.assertEquals(false, missingDateResult.isSuccess());
 
         Service_Request__c futureRequest = request('General', 'Future request');
         futureRequest.Request_Date__c = Date.today().addDays(1);
